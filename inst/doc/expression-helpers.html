@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Working with Expressions: Helper Functions for Advanced Data Manipulation</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Working with Expressions: Helper Functions
+for Advanced Data Manipulation</h1>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>Three blocks accept expressions: <strong>expression filter</strong>,
+<strong>mutate</strong>, and <strong>summarize</strong>.</p>
+<p>Helper functions make expressions more powerful by applying
+operations to multiple columns at once. This vignette covers:</p>
+<ul>
+<li>Common functions for mutate and summarize</li>
+<li>Helper functions: <code>across()</code>, <code>where()</code>,
+<code>if_any()</code>, <code>if_all()</code>, <code>pick()</code></li>
+<li>Column selection helpers</li>
+<li>Practical examples</li>
+</ul>
+<p>See also: <a href="https://dplyr.tidyverse.org/articles/colwise.html">dplyr
+column-wise operations</a> and <a href="https://dplyr.tidyverse.org/articles/window-functions.html">dplyr
+window functions</a>.</p>
+</div>
+<div id="expression-blocks" class="section level2">
+<h2>Expression Blocks</h2>
+<p><strong>Expression filter block</strong>: Logical expressions to keep
+rows</p>
+<ul>
+<li>Expressions return TRUE/FALSE for each row</li>
+<li>Use comparison operators: <code>&gt;</code>, <code>&lt;</code>,
+<code>==</code>, <code>!=</code>, <code>&gt;=</code>,
+<code>&lt;=</code></li>
+<li>Combine with <code>&amp;</code> (AND) or <code>|</code> (OR)</li>
+<li>Helpers: <code>if_any()</code>, <code>if_all()</code></li>
+</ul>
+<p><strong>Mutate block</strong>: Create or modify columns</p>
+<ul>
+<li>Perform calculations on existing columns</li>
+<li>Use arithmetic, logs, lags, cumulative functions</li>
+<li>Helper: <code>across()</code> to transform multiple columns</li>
+</ul>
+<p><strong>Summarize block</strong>: Aggregate data</p>
+<ul>
+<li>Reduce rows to summary statistics</li>
+<li>Use aggregation functions: <code>mean()</code>, <code>sum()</code>,
+<code>n()</code></li>
+<li>Helpers: <code>across()</code> for multiple columns,
+<code>pick()</code> for custom functions</li>
+</ul>
+</div>
+<div id="useful-functions-for-mutate" class="section level2">
+<h2>Useful Functions for Mutate</h2>
+<div id="arithmetic" class="section level3">
+<h3>Arithmetic</h3>
+<ul>
+<li><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>,
+<code>^</code> - basic operations</li>
+<li><code>%/%</code> - integer division</li>
+<li><code>%%</code> - remainder (modulo)</li>
+</ul>
+</div>
+<div id="logs-and-exponentials" class="section level3">
+<h3>Logs and exponentials</h3>
+<ul>
+<li><code>log()</code>, <code>log2()</code>, <code>log10()</code> -
+logarithms</li>
+<li><code>exp()</code> - exponential</li>
+<li><code>sqrt()</code> - square root</li>
+</ul>
+</div>
+<div id="offsets" class="section level3">
+<h3>Offsets</h3>
+<ul>
+<li><code>lag()</code> - previous values</li>
+<li><code>lead()</code> - next values</li>
+</ul>
+</div>
+<div id="cumulative-aggregates" class="section level3">
+<h3>Cumulative aggregates</h3>
+<ul>
+<li><code>cumsum()</code> - cumulative sum</li>
+<li><code>cummean()</code> - cumulative mean</li>
+<li><code>cummin()</code>, <code>cummax()</code> - cumulative
+min/max</li>
+<li><code>cumprod()</code> - cumulative product</li>
+</ul>
+</div>
+<div id="ranking" class="section level3">
+<h3>Ranking</h3>
+<ul>
+<li><code>row_number()</code> - sequential ranks (1, 2, 3, 4)</li>
+<li><code>min_rank()</code> - ranks with ties (1, 2, 2, 4)</li>
+<li><code>dense_rank()</code> - ranks without gaps (1, 2, 2, 3)</li>
+<li><code>percent_rank()</code> - percentile (0 to 1)</li>
+<li><code>ntile(n)</code> - divide into n bins</li>
+</ul>
+</div>
+<div id="logical-comparisons" class="section level3">
+<h3>Logical comparisons</h3>
+<ul>
+<li><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>,
+<code>&gt;=</code>, <code>==</code>, <code>!=</code></li>
+<li><code>&amp;</code> (and), <code>|</code> (or), <code>!</code>
+(not)</li>
+<li><code>%in%</code> - test membership</li>
+</ul>
+</div>
+<div id="examples" class="section level3">
+<h3>Examples</h3>
+<pre><code># Calculate percentage
+across(c(hp, wt), \(x) x / sum(x) * 100)
+
+# Lag differences
+mpg - lag(mpg)
+
+# Cumulative sums by group (use by parameter)
+cumsum(sales)
+
+# Rank values
+min_rank(desc(hp))</code></pre>
+<p>See <a href="https://dplyr.tidyverse.org/articles/window-functions.html">dplyr
+window functions</a> for more.</p>
+</div>
+</div>
+<div id="useful-functions-for-summarize" class="section level2">
+<h2>Useful Functions for Summarize</h2>
+<div id="center" class="section level3">
+<h3>Center</h3>
+<ul>
+<li><code>mean()</code> - average</li>
+<li><code>median()</code> - middle value</li>
+</ul>
+</div>
+<div id="spread" class="section level3">
+<h3>Spread</h3>
+<ul>
+<li><code>sd()</code> - standard deviation</li>
+<li><code>IQR()</code> - interquartile range</li>
+<li><code>mad()</code> - median absolute deviation</li>
+</ul>
+</div>
+<div id="range" class="section level3">
+<h3>Range</h3>
+<ul>
+<li><code>min()</code>, <code>max()</code> - minimum and maximum</li>
+<li><code>quantile(x, 0.25)</code> - percentiles</li>
+</ul>
+</div>
+<div id="position" class="section level3">
+<h3>Position</h3>
+<ul>
+<li><code>first()</code>, <code>last()</code>, <code>nth(x, 2)</code> -
+positional values</li>
+</ul>
+</div>
+<div id="count" class="section level3">
+<h3>Count</h3>
+<ul>
+<li><code>n()</code> - count rows</li>
+<li><code>n_distinct()</code> - count unique values</li>
+<li><code>sum(!is.na(x))</code> - count non-missing</li>
+</ul>
+</div>
+<div id="sums-and-products" class="section level3">
+<h3>Sums and products</h3>
+<ul>
+<li><code>sum()</code> - total</li>
+<li><code>prod()</code> - product</li>
+</ul>
+</div>
+<div id="examples-1" class="section level3">
+<h3>Examples</h3>
+<pre><code># Basic statistics
+across(where(is.numeric), list(mean = mean, sd = sd))
+
+# Count by group (use by parameter)
+n()
+
+# Multiple stats
+list(
+  avg = mean(hp),
+  min = min(hp),
+  max = max(hp),
+  count = n()
+)</code></pre>
+<p>For handling missing values, add <code>na.rm = TRUE</code>:</p>
+<pre><code>mean(hp, na.rm = TRUE)
+across(where(is.numeric), \(x) mean(x, na.rm = TRUE))</code></pre>
+<p>See <a href="https://dplyr.tidyverse.org/reference/summarise.html">dplyr
+summarise</a> for more.</p>
+</div>
+</div>
+<div id="column-selection-helpers" class="section level2">
+<h2>Column Selection Helpers</h2>
+<p>Select columns by name pattern or type (used inside
+<code>across()</code>, <code>if_any()</code>,
+<code>if_all()</code>):</p>
+<ul>
+<li><code>everything()</code> - all columns</li>
+<li><code>starts_with(&quot;prefix&quot;)</code> - columns starting with
+prefix</li>
+<li><code>ends_with(&quot;suffix&quot;)</code> - columns ending with suffix</li>
+<li><code>contains(&quot;text&quot;)</code> - columns containing text</li>
+<li><code>where(is.numeric)</code> - columns by type
+(<code>is.character</code>, <code>is.factor</code>)</li>
+<li><code>c(col1, col2)</code> - specific columns</li>
+</ul>
+<p>Combine selections:</p>
+<pre><code>c(starts_with(&quot;Sepal&quot;), ends_with(&quot;Width&quot;))
+where(is.numeric) &amp; starts_with(&quot;x&quot;)</code></pre>
+</div>
+<div id="the-across-function" class="section level2">
+<h2>The across() Function</h2>
+<p>Apply the same operation to multiple columns.</p>
+<p><strong>Syntax</strong>:
+<code>across(.cols, .fns, .names = NULL)</code></p>
+<ul>
+<li><code>.cols</code> - which columns (use selection helpers)</li>
+<li><code>.fns</code> - function(s) to apply</li>
+<li><code>.names</code> - control output names (default:
+<code>{.col}_{.fn}</code>)</li>
+</ul>
+<div id="in-mutate-block" class="section level3">
+<h3>In Mutate Block</h3>
+<p>Transform multiple columns:</p>
+<pre><code># Round all numeric columns
+across(where(is.numeric), round)
+
+# Scale to 0-1 range
+across(c(mpg, hp, wt), \(x) x / max(x))
+
+# Log transform with custom names
+across(where(is.numeric), \(x) log(x + 1), .names = &quot;log_{.col}&quot;)</code></pre>
+<p>Use <code>\(x)</code> to create anonymous functions where
+<code>x</code> represents the current column.</p>
+</div>
+<div id="in-summarize-block" class="section level3">
+<h3>In Summarize Block</h3>
+<p>Calculate statistics for multiple columns:</p>
+<pre><code># Mean of all numeric columns
+across(where(is.numeric), mean)
+
+# Multiple functions
+across(c(hp, wt), list(mean = mean, sd = sd))
+
+# With grouping (use by parameter)
+across(everything(), n_distinct)</code></pre>
+</div>
+<div id="custom-names" class="section level3">
+<h3>Custom names</h3>
+<pre><code># Default: col_fn
+across(c(mpg, hp), list(mean = mean, sd = sd))
+# Result: mpg_mean, mpg_sd, hp_mean, hp_sd
+
+# Custom: fn.col
+across(c(mpg, hp), list(mean = mean, sd = sd), .names = &quot;{.fn}.{.col}&quot;)
+# Result: mean.mpg, sd.mpg, mean.hp, sd.hp</code></pre>
+</div>
+</div>
+<div id="the-pick-function" class="section level2">
+<h2>The pick() Function</h2>
+<p>Select columns as a data frame for custom functions.</p>
+<p><strong>Syntax</strong>: <code>pick(.cols)</code></p>
+<p>Use in summarize block with custom functions that need a data
+frame:</p>
+<pre><code># With custom function
+calc_stats(pick(everything()))
+
+# Select specific columns
+my_function(pick(c(hp, wt, mpg)))</code></pre>
+<div id="relationship-to-unpack-parameter" class="section level3">
+<h3>Relationship to unpack parameter</h3>
+<p>When your expression returns a data frame, use the
+<strong>unpack</strong> option:</p>
+<ul>
+<li><strong>unpack = FALSE</strong> (default): Result is a single
+list-column</li>
+<li><strong>unpack = TRUE</strong>: Columns are spread into separate
+columns</li>
+</ul>
+<p>Example:</p>
+<pre><code># Custom function that returns data frame
+calc_stats &lt;- function(df) {
+  data.frame(mean_x = mean(df$x), sd_x = sd(df$x))
+}
+
+# In summarize block with unpack = TRUE:
+calc_stats(pick(everything()))
+# Result: mean_x and sd_x as separate columns</code></pre>
+</div>
+</div>
+<div id="filter-helpers-if_any-and-if_all" class="section level2">
+<h2>Filter Helpers: if_any() and if_all()</h2>
+<p>Check conditions across multiple columns in the expression filter
+block.</p>
+<p><strong>if_any()</strong>: TRUE when condition is true for <strong>at
+least one</strong> column</p>
+<pre><code># Rows with any NA
+if_any(everything(), is.na)
+
+# Any numeric column &gt; 100
+if_any(where(is.numeric), \(x) x &gt; 100)
+
+# Search across text columns
+if_any(where(is.character), \(x) x == &quot;setosa&quot;)</code></pre>
+<p><strong>if_all()</strong>: TRUE when condition is true for
+<strong>all</strong> columns</p>
+<pre><code># All numeric columns positive
+if_all(where(is.numeric), \(x) x &gt; 0)
+
+# All width measurements &gt; 2
+if_all(ends_with(&quot;Width&quot;), \(x) x &gt; 2)
+
+# No missing values
+if_all(everything(), \(x) !is.na(x))</code></pre>
+</div>
+<div id="common-patterns" class="section level2">
+<h2>Common Patterns</h2>
+<div id="mutate-block" class="section level3">
+<h3>Mutate Block</h3>
+<pre><code># Round numeric columns
+across(where(is.numeric), round)
+
+# Scale to max
+across(c(mpg, hp, wt), \(x) x / max(x))
+
+# Uppercase text
+across(where(is.character), toupper)
+
+# Log transform
+across(where(is.numeric), \(x) log(x + 1), .names = &quot;log_{.col}&quot;)</code></pre>
+</div>
+<div id="summarize-block" class="section level3">
+<h3>Summarize Block</h3>
+<pre><code># Means (add grouping with by parameter)
+across(where(is.numeric), mean)
+
+# Multiple statistics
+across(c(hp, wt), list(mean = mean, sd = sd, min = min, max = max))
+
+# Count non-missing
+across(everything(), \(x) sum(!is.na(x)))</code></pre>
+</div>
+<div id="expression-filter-block" class="section level3">
+<h3>Expression Filter Block</h3>
+<pre><code># Complete rows only
+if_all(everything(), \(x) !is.na(x))
+
+# Any negative
+if_any(where(is.numeric), \(x) x &lt; 0)
+
+# All widths &gt; threshold
+if_all(ends_with(&quot;Width&quot;), \(x) x &gt; 2.5)
+
+# Search text columns
+if_any(where(is.character), \(x) grepl(&quot;pattern&quot;, x))</code></pre>
+</div>
+</div>
+<div id="tips" class="section level2">
+<h2>Tips</h2>
+<p><strong>Start simple</strong>: Test on one column, then use
+<code>across()</code></p>
+<p><strong>Check preview</strong>: Verify results in the block
+preview</p>
+<p><strong>Unpack option</strong>: In summarize, enable unpack when
+expressions return data frames</p>
+<p><strong>Combine helpers</strong>: Use <code>&amp;</code> and
+<code>|</code> to combine selections</p>
+<pre><code>across(where(is.numeric) &amp; starts_with(&quot;Sepal&quot;), mean)</code></pre>
+<p><strong>Function syntax</strong>:</p>
+<ul>
+<li>Direct: <code>round</code> (no arguments needed)</li>
+<li>Anonymous function: <code>\(x) round(x, 2)</code> (with
+arguments)</li>
+<li>The <code>x</code> represents the current column</li>
+</ul>
+<p><strong>Missing values</strong>: Add <code>na.rm = TRUE</code> to
+aggregation functions</p>
+<pre><code>across(where(is.numeric), \(x) mean(x, na.rm = TRUE))</code></pre>
+</div>
+<div id="learn-more" class="section level2">
+<h2>Learn More</h2>
+<p>For comprehensive documentation on column-wise operations, see:</p>
+<ul>
+<li><a href="https://dplyr.tidyverse.org/articles/colwise.html">Column-wise
+operations vignette</a> - detailed guide to across(), where(), if_any(),
+and if_all()</li>
+<li><a href="https://dplyr.tidyverse.org/reference/across.html">across()
+reference</a> - complete documentation with all arguments and
+options</li>
+<li><a href="https://r4ds.hadley.nz/data-transform.html">R for Data
+Science (2e)</a> - comprehensive tutorial on data transformation</li>
+</ul>
+<p>These resources provide additional examples, edge cases, and advanced
+techniques for working with expressions in dplyr.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
